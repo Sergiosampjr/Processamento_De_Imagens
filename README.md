@@ -5,7 +5,7 @@
   <p>Universidade Estadual do Ceará (UECE) · Ciência da Computação<br>Disciplina: Processamento de Imagens · Prof. Matheus Araújo<br>2026</p>
 </div>
 
-<!-- Coloque a imagem oficial da UECE com o nome logo.png na raiz do repositório. -->
+
 
 ## Sobre o projeto
 
@@ -39,7 +39,7 @@ O **Massachusetts Roads Dataset**, apresentado por Volodymyr Mnih, contém image
 | Classes | Estrada e não estrada |
 
 - [Dataset original](https://www.cs.toronto.edu/~vmnih/data/)
-- [Versão Kaggle configurada no notebook](https://www.kaggle.com/datasets/balraj98/massachusetts-roads-dataset) — confirme o identificador antes da execução.
+- [Versão Kaggle configurada no notebook](https://www.kaggle.com/datasets/balraj98/massachusetts-roads-dataset).
 
 ## Metodologia
 
@@ -59,7 +59,7 @@ flowchart TD
 
 ### 1. Pré-processamento
 
-As imagens RGB são redimensionadas para 512 × 512 pixels com interpolação bilinear e normalizadas para o intervalo [0, 1]. As máscaras são redimensionadas por vizinho mais próximo e binarizadas, preservando as classes. A resolução de trabalho pode ser alterada pela variável `TAMANHO`.
+As imagens RGB são redimensionadas para 512 × 512 pixels com interpolação bilinear e normalizadas para o intervalo [0, 1]. As máscaras são binarizadas antes do redimensionamento por vizinho mais próximo, preservando as classes. Ambas as interpolações são implementadas manualmente com NumPy, com mapeamento pelos centros dos pixels. A interpolação bilinear pontual não inclui filtragem antialiasing. A resolução de trabalho pode ser alterada pela variável `TAMANHO`.
 
 A redução da resolução diminui o custo computacional, mas pode eliminar detalhes de estradas estreitas. A resolução espacial efetiva passa a aproximadamente 2,93 m/pixel, mantendo a área de cobertura da imagem.
 
@@ -75,13 +75,13 @@ A redução da resolução diminui o custo computacional, mas pode eliminar deta
 | Sobel | Gradientes horizontal e vertical e magnitude das bordas |
 | Morfologia | Erosão, dilatação, abertura e fechamento com elemento quadrado 3 × 3 e padding por replicação |
 
-O notebook inclui testes elementares dos algoritmos. Pillow é usado para leitura, escrita e redimensionamento; Scikit-learn é usado para o aprendizado de máquina. As técnicas centrais de filtragem, descrição e morfologia não dependem de funções prontas do OpenCV.
+Os testes sintéticos dos algoritmos foram aprovados na execução registrada. Pillow é utilizado exclusivamente para leitura e escrita de imagens. Redimensionamento, conversão para cinza, convolução, filtragem, histograma, entropia, Sobel, morfologia e métricas são implementados manualmente com NumPy. Scikit-learn é utilizado para o Random Forest; não são utilizadas funções prontas de processamento do OpenCV.
 
 ### 3. Aprendizado de máquina
 
 O Random Forest realiza classificação binária supervisionada por pixel. O vetor completo contém seis características: R, G, B, intensidade em cinza, intensidade suavizada e magnitude do gradiente Sobel.
 
-No treinamento, são amostrados até 100 pixels de cada classe por imagem de treino, sem reposição. Essa estratégia reduz o custo e busca equilibrar as classes. A validação seleciona configurações por IoU agregado; o conjunto de teste não é usado para selecionar hiperparâmetros. A semente aleatória é 42.
+No treinamento, são amostrados até 100 pixels de cada classe por imagem de treino, sem reposição. Essa estratégia reduz o custo e busca equilibrar as classes. A validação seleciona configurações por IoU agregado; o conjunto de teste não é usado para selecionar hiperparâmetros. A semente aleatória é 42. A execução completa produziu 221.600 amostras de treinamento (110.800 por classe), cada uma com seis características.
 
 ### 4. Experimentos
 
@@ -96,7 +96,7 @@ No treinamento, são amostrados até 100 pixels de cada classe por imagem de tre
 
 Todos os modelos usam `min_samples_leaf=5`. O fechamento morfológico é aplicado à máscara prevista para tentar conectar pequenas interrupções. A abertura também é implementada, mas não integra os experimentos finais.
 
-No modo completo, todas as imagens recebem pré-processamento e análise descritiva. Os quatro experimentos finalistas são avaliados no teste; o modelo selecionado na validação também produz previsões para todas as imagens de treinamento e validação.
+Na execução completa, as 1.171 imagens receberam pré-processamento e análise descritiva. Os quatro finalistas e o E3 base foram avaliados nas 49 imagens de teste. O modelo selecionado na validação (E3_profundidade) também produziu previsões para todas as imagens de treinamento e validação, com máscaras gravadas para os três conjuntos.
 
 ## Métricas de avaliação
 
@@ -125,18 +125,19 @@ IoU e Dice são especialmente relevantes devido à predominância de pixels de f
 
 ```text
 TrabalhoFinalPI/
-├── logo.png                  # Inserir a logo oficial da UECE
+├── imagens/
+│   └── logouececentcolor.png  # Logo oficial da UECE
 ├── README.md                 # Documentação do projeto
-├── TrabalhoFinalPI.ipynb      # Notebook completo
+├── Trabalho_FinalPI.ipynb      # Notebook completo
 ├── artigo.pdf                # Adicionar artigo final no formato SBC
 └── apresentacao.pdf          # Adicionar slides finais
 ```
 
-Os arquivos de artigo, apresentação e logo devem ser adicionados pela equipe. O dataset não precisa ser versionado no GitHub.
+A estrutura acima representa a organização prevista para a entrega; mantenha o nome do notebook e o caminho da logo consistentes com os arquivos publicados. O artigo e a apresentação devem ser adicionados após sua finalização. O dataset não precisa ser versionado no GitHub.
 
 ## Como executar
 
-1. Clone ou baixe o repositório e abra `TrabalhoFinalPI.ipynb` no [Google Colab](https://colab.research.google.com/).
+1. Clone ou baixe o repositório e abra `Trabalho_FinalPI.ipynb` no [Google Colab](https://colab.research.google.com/).
 2. Caso faltem dependências, execute `%pip install numpy pandas matplotlib pillow scikit-learn joblib kagglehub` em uma célula.
 3. Na seção de configuração, mantenha os parâmetros abaixo para o experimento completo.
 
@@ -147,23 +148,23 @@ TAMANHO = 512
 AMOSTRAS_POR_CLASSE = 100
 ```
 
-4. Escolha a origem do dataset: KaggleHub (`USAR_ZIP = False`, confirmando `KAGGLE_ID`) ou ZIP no Google Drive (`USAR_ZIP = True`, ajustando `ZIP_PATH`). Alternativamente, configure `DATA` para uma pasta já extraída.
+4. Autorize a montagem do seu Google Drive. O notebook prioriza a pasta extraída definida em `DATA` (`/content/drive/MyDrive/datasets/massachusetts_roads`). Se ela não existir, utiliza KaggleHub (`USAR_ZIP = False`) ou o ZIP do seu Drive (`USAR_ZIP = True`, ajustando `ZIP_PATH`). Para reproduzir em outra conta, ajuste os caminhos conforme necessário; não é preciso acessar o Drive dos autores. Se a pasta existir, mas estiver incompleta, corrija-a ou altere `DATA` antes de executar.
 5. Execute as células em ordem. O notebook verifica o pareamento e as contagens de imagens e máscaras. Se a estrutura da versão baixada for diferente, ajuste o pareamento antes de prosseguir.
 6. Ao finalizar, descomente as duas linhas de download da última célula de código ou execute:
 
 ```python
 from google.colab import files
-files.download('/content/TrabalhoFinalPI_Resultados.zip')
+files.download(zip_path)
 ```
 
 > `RAPIDO = True` limita cada divisão a até cinco imagens e serve apenas para diagnóstico. Utilize `False` para a execução final exigida pela disciplina. A duração depende dos recursos disponíveis no Colab.
 
 ## Resultados gerados
 
-O notebook grava os resultados em `/content/resultados_PI` e gera o arquivo `TrabalhoFinalPI_Resultados.zip`.
+Na execução completa, o notebook grava os resultados em `/content/drive/MyDrive/TrabalhoFinalPI/resultados/` e gera `/content/drive/MyDrive/TrabalhoFinalPI/resultados_Resultados.zip`. No modo rápido, usa a pasta `resultados_rapido`.
 
 ```text
-resultados_PI/
+resultados/
 ├── figuras/
 │   ├── preprocessamento.png
 │   ├── histograma.png
@@ -175,22 +176,41 @@ resultados_PI/
 ├── validacao.csv
 ├── metricas_por_imagem.csv
 ├── metricas_agregadas.csv
-├── configuracao.json
-└── README_resultados.md
+└── configuracao.json
 ```
 
 São produzidas comparações visuais das cinco primeiras imagens de teste em ordem de nome, evitando selecionar apenas exemplos com bom desempenho.
 
 ### Resultados experimentais
 
-Os valores abaixo devem ser preenchidos após a execução completa, consultando `metricas_agregadas.csv` e a configuração selecionada na validação.
+Os resultados abaixo foram extraídos das saídas da execução completa do notebook com NumPy. A seleção foi feita por IoU agregado na validação, antes da avaliação no teste.
 
-| Experimento finalista | IoU | Dice | Precisão | Recall | Acurácia |
-| --- | --- | --- | --- | --- | --- |
-| E1 — RGB | — | — | — | — | — |
-| E2 — Média | — | — | — | — | — |
-| Melhor E3 — Sobel | — | — | — | — | — |
-| E4 — Fechamento | — | — | — | — | — |
+#### Validação (14 imagens)
+
+| Experimento | Árvores | Profundidade | IoU |
+| --- | ---: | ---: | ---: |
+| E1_RGB | 30 | 10 | 17,89% |
+| E2_media | 30 | 10 | 18,43% |
+| E3_base | 30 | 10 | 18,05% |
+| E3_arvores | 50 | 10 | 18,04% |
+| **E3_profundidade** | **30** | **16** | **18,72%** |
+| E4_fechamento | 30 | 16 | 15,38% |
+
+#### Teste (49 imagens)
+
+| Experimento | IoU | Dice | Precisão | Recall | Acurácia |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| E1 — RGB | 16,03% | 27,63% | 16,63% | 81,56% | 79,93% |
+| E2 — Média | 16,68% | 28,59% | 17,35% | 81,23% | 80,94% |
+| E3 — Sobel base | 16,21% | 27,90% | 16,81% | 81,98% | 80,09% |
+| **E3 — Profundidade 16** | **17,40%** | **29,64%** | **18,04%** | 83,04% | **81,48%** |
+| E4 — Fechamento | 14,24% | 24,93% | 14,49% | **89,28%** | 74,73% |
+
+#### Discussão
+
+O E3_profundidade foi selecionado na validação e apresentou o maior IoU no teste. O E2 superou o E1 em IoU, enquanto a adição do Sobel com hiperparâmetros fixos (E3 base) reduziu o IoU em relação ao E2. Portanto, não é possível atribuir todo o ganho do E3 ajustado ao Sobel: a profundidade do classificador também foi alterada. O fechamento aumentou o recall, mas reduziu a precisão e o IoU, indicando aumento de falsos positivos. A acurácia isolada não representa adequadamente a qualidade da segmentação devido ao desbalanceamento das classes.
+
+As figuras reais podem ser consultadas nas saídas do notebook e na pasta `figuras/` do ZIP exportado, incluindo o pré-processamento, o histograma, cinco comparações de máscaras e o gráfico de métricas.
 
 ## Limitações
 
@@ -198,7 +218,9 @@ Os valores abaixo devem ser preenchidos após a execução completa, consultando
 - Sombras, vegetação, telhados e outras superfícies podem dificultar a classificação.
 - As máscaras representam linhas centrais rasterizadas, não necessariamente a largura real das estradas.
 - O Random Forest classifica pixels a partir de características locais, sem modelar explicitamente toda a conectividade da malha viária.
-- A execução completa e os resultados empíricos precisam ser confirmados antes de afirmar ganhos de desempenho.
+- A precisão e o IoU permanecem baixos; a amostragem balanceada pode contribuir para a ocorrência de falsos positivos.
+- A interpolação bilinear pontual não aplica antialiasing.
+- O tempo do E4 no teste reutiliza previsões em cache e não representa o custo integral da inferência.
 
 ## Entregáveis acadêmicos
 
@@ -210,9 +232,7 @@ Os valores abaixo devem ser preenchidos após a execução completa, consultando
 
 | Integrante | Matrícula |
 | --- | --- |
-| [Nome do integrante 1] | [Matrícula] |
-| [Nome do integrante 2] | [Matrícula] |
-| [Nome do integrante 3] | [Matrícula] |
+| Sérgio Nunes Sampaio Junior | 1568078 |
 
 <!-- Adicione os demais integrantes, se necessário. -->
 
@@ -221,6 +241,8 @@ Os valores abaixo devem ser preenchidos após a execução completa, consultando
 MNIH, Volodymyr. *Machine Learning for Aerial Image Labeling*. Tese de doutorado, University of Toronto, 2013. Disponível em: <https://www.cs.toronto.edu/~vmnih/docs/Mnih_Volodymyr_PhD_Thesis.pdf>.
 
 MNIH, Volodymyr. *Massachusetts Roads Dataset*. Disponível em: <https://www.cs.toronto.edu/~vmnih/data/>.
+
+BREIMAN, Leo. Random Forests. *Machine Learning*, v. 45, p. 5–32, 2001.
 
 OpenStreetMap contributors. <https://www.openstreetmap.org/copyright>.
 
